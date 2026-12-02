@@ -197,12 +197,14 @@ show disconnected states when their services are unavailable. Detailed field
 panels are hidden from the viewer role; the standalone field services still need
 server-side authentication/tenancy before deployment.
 
-The app opens the dashboard directly at `/` or `/dashboard`. `/login` and
-`/preview` redirect there. During local development, field panels connect to
-their configured services without a login screen; no sample data is substituted
-for missing feeds. Incident tools show backend failures when that service is
-unavailable. Backend authentication remains enforced for live incident APIs,
-and production builds require an operational user to mount detailed field feeds.
+The app opens the dashboard at `/` or `/dashboard`; `/preview` redirects there.
+Production builds send signed-out users to `/login`. During local development
+with `VITE_LOCAL_DEMO_LOGIN=true`, the app uses a real seeded admin session and
+field panels connect to their configured services without a manual login screen;
+no sample data is substituted for missing feeds. Incident tools show backend
+failures when that service is unavailable. Backend authentication remains
+enforced for live incident APIs, and detailed field feeds require an operational
+user outside the local development session.
 
 The dashboard also includes a **Route sandbox**: a 15×15 editable demonstration
 grid with fire, flood and collapse obstacles, endpoints and geometry-only shortest

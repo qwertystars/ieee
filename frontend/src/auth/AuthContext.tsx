@@ -8,6 +8,7 @@ import {
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, ApiError, clearToken, getToken } from '../api/client'
 import type { User } from '../api/types'
+import { isLocalDemoSession } from './localDemoSession'
 
 interface AuthContextValue {
   user: User | null
@@ -33,7 +34,7 @@ function expiresSoon(token: string | null): boolean {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
   const hasToken = !!getToken()
-  const localSession = import.meta.env.DEV && import.meta.env.VITE_LOCAL_DEMO_LOGIN === 'true'
+  const localSession = isLocalDemoSession()
 
   const meQuery = useQuery<User>({
     queryKey: AUTH_QUERY_KEY,

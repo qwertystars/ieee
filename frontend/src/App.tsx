@@ -1,11 +1,13 @@
 import { lazy, Suspense, type ReactNode } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useAuth } from './auth/AuthContext'
+import { isLocalDemoSession } from './auth/localDemoSession'
 import { AppLayout } from './components/AppLayout'
 import { LoadingState } from './components/state/LoadingState'
 
 const AuditPage = lazy(() => import('./pages/AuditPage'))
 const DashboardPage = lazy(() => import('./pages/DashboardPage'))
+const LoginPage = lazy(() => import('./pages/LoginPage'))
 const DeviceDetailPage = lazy(() => import('./pages/DeviceDetailPage'))
 const FieldPage = lazy(() => import('./pages/FieldPage'))
 const HypothesesPage = lazy(() => import('./pages/HypothesesPage'))
@@ -16,6 +18,7 @@ const SimulationPage = lazy(() => import('./pages/SimulationPage'))
 
 function ProtectedRoute({ children, operational = false }: { children: ReactNode; operational?: boolean }) {
   const { isAuthenticated, loading, user } = useAuth()
+  const location = useLocation()
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-gray-950">
@@ -24,22 +27,31 @@ function ProtectedRoute({ children, operational = false }: { children: ReactNode
     )
   }
   if (!isAuthenticated) {
-    return <Navigate to="/dashboard" replace />
+    const target = isLocalDemoSession() ? '/dashboard' : '/login'
+    return <Navigate to={target} state={{ from: location.pathname }} replace />
   }
   if (operational && user?.role === 'viewer') return <Navigate to="/dashboard" replace />
   return <>{children}</>
 }
 
 function DashboardEntry() {
-  const { loading } = useAuth()
+  const { isAuthenticated, loading } = useAuth()
   if (loading) return <div className="flex min-h-screen items-center justify-center bg-slate-950"><LoadingState message="Connecting to the platform…" /></div>
+  if (!isAuthenticated && !isLocalDemoSession()) return <Navigate to="/login" state={{ from: '/dashboard' }} replace />
   return <div className="min-h-screen bg-slate-950"><Suspense fallback={<LoadingState />}><DashboardPage /></Suspense></div>
 }
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/login" element={<Navigate to="/dashboard" replace />} />
+      <Route
+        path="/login"
+        element={
+          <Suspense fallback={<LoadingState />}>
+            <LoginPage />
+          </Suspense>
+        }
+      />
       <Route path="/dashboard" element={<DashboardEntry />} />
       <Route path="/preview" element={<Navigate to="/dashboard" replace />} />
 
